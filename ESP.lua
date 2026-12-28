@@ -55,8 +55,8 @@ local esp = {
     drawings = {},
     connections = {},
 
-    enabled = false,
-    ai = false,
+    enabled = true,
+    ai = true,
     team_check = false,
     use_display_names = false,
 
@@ -69,12 +69,12 @@ local esp = {
     },
 
     settings = {
-        name = {enabled = false, color = Color3_fromRGB(255, 255, 255)},
+        name = {enabled = true, color = Color3_fromRGB(255, 255, 255)},
         box = {enabled = false, color = Color3_fromRGB(255, 255, 255)},
-        health_bar = {enabled = false, side = "left"},
+        health_bar = {enabled = true, side = "left"},
         health_text = {enabled = false, color = Color3_fromRGB(255, 255, 255)},
-        distance = {enabled = false, color = Color3_fromRGB(255, 255, 255)},
-        weapon = {enabled = false, color = Color3_fromRGB(255, 255, 255)}
+        distance = {enabled = true, color = Color3_fromRGB(255, 255, 255)},
+        weapon = {enabled = true, color = Color3_fromRGB(255, 255, 255)}
     }
 }
 
@@ -140,111 +140,115 @@ end
 
 function esp:draw(objType, props)
     if objType == "Text" then
-        if not esp.gui or not esp.gui.Parent then
-            local gui = Instance.new("ScreenGui")
-            gui.Name = "ignore me !!!"
-            gui.IgnoreGuiInset = true
-            gui.ResetOnSpawn = false
-            gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-            gui.DisplayOrder = 999
-            gui.Parent = gethui and gethui() or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
-            esp.gui = gui
-        end
-
-        local label = Instance.new("TextLabel")
-        label.BackgroundTransparency = 1
-        label.BorderSizePixel = 0
-        label.AutomaticSize = Enum.AutomaticSize.XY
-        label.Size = UDim2.fromOffset(0, 0)
-        label.Font = Enum.Font.Code
-        label.Text = ""
-        label.TextSize = 10
-        label.TextColor3 = Color3_fromRGB(255, 255, 255)
-        label.TextStrokeColor3 = Color3_fromRGB(0, 0, 0)
-        label.TextStrokeTransparency = 1
-        label.Visible = false
-        label.Parent = esp.gui
-
-        local d = {}
-        local data = {}
-        local centered = false
-        local outlined = false
-        local transparency = 0
-
-        local function setFont(value)
-            local kind = typeof(value)
-            if kind == "Font" then
-                label.FontFace = value
-            elseif kind == "EnumItem" then
-                if value.EnumType == Enum.Font then
-                    label.Font = value
-                else
-                    label.FontFace = value
-                end
-            elseif type(value) == "number" then
-                local fonts = {
-                    [0] = Enum.Font.Gotham,
-                    [1] = Enum.Font.SourceSans,
-                    [2] = Enum.Font.SourceSansBold,
-                    [3] = Enum.Font.Code
-                }
-                label.Font = fonts[value] or Enum.Font.Code
-            elseif type(value) == "string" then
-                local ok, font = pcall(Font.fromEnum, Enum.Font[value] or Enum.Font.Code)
-                if ok then label.FontFace = font end
-            end
-        end
-
-        function d:Remove()
-            if label then
-                label:Destroy()
-                label = nil
-            end
-        end
-
-        setmetatable(d, {
-            __index = data,
-            __newindex = function(self, key, value)
-                data[key] = value
-                if not label then return end
-                if key == "Text" then
-                    label.Text = tostring(value)
-                elseif key == "Color" then
-                    label.TextColor3 = value
-                elseif key == "Position" then
-                    label.Position = UDim2.fromOffset(value.X, value.Y)
-                elseif key == "Visible" then
-                    label.Visible = value == true
-                elseif key == "Size" then
-                    label.TextSize = value
-                elseif key == "Center" then
-                    centered = value == true
-                    label.AnchorPoint = centered and Vector2.new(0.5, 0) or Vector2.new(0, 0)
-                elseif key == "Outline" then
-                    outlined = value == true
-                    label.TextStrokeTransparency = outlined and transparency or 1
-                elseif key == "OutlineColor" then
-                    label.TextStrokeColor3 = value
-                elseif key == "Transparency" then
-                    transparency = value
-                    label.TextTransparency = value
-                    label.TextStrokeTransparency = outlined and value or 1
-                elseif key == "ZIndex" then
-                    label.ZIndex = value
-                elseif key == "Font" then
-                    setFont(value)
-                elseif key == "FontFace" then
-                    label.FontFace = value
-                end
-            end,
-        })
-
-        for k, v in pairs(props) do d[k] = v end
-        esp.drawings[d] = d
-        return d
+        return esp:draw_text(props)
     end
 
     local d = Drawing.new(objType)
+    for k, v in pairs(props) do d[k] = v end
+    esp.drawings[d] = d
+    return d
+end
+
+function esp:draw_text(props)
+    if not esp.gui or not esp.gui.Parent then
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "ignore me !!!"
+        gui.IgnoreGuiInset = true
+        gui.ResetOnSpawn = false
+        gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+        gui.DisplayOrder = 999
+        gui.Parent = gethui and gethui() or game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+        esp.gui = gui
+    end
+
+    local label = Instance.new("TextLabel")
+    label.BackgroundTransparency = 1
+    label.BorderSizePixel = 0
+    label.AutomaticSize = Enum.AutomaticSize.XY
+    label.Size = UDim2.fromOffset(0, 0)
+    label.Font = Enum.Font.Code
+    label.Text = ""
+    label.TextSize = 10
+    label.TextColor3 = Color3_fromRGB(255, 255, 255)
+    label.TextStrokeColor3 = Color3_fromRGB(0, 0, 0)
+    label.TextStrokeTransparency = 1
+    label.Visible = false
+    label.Parent = esp.gui
+
+    local d = {}
+    local data = {}
+    local centered = false
+    local outlined = false
+    local transparency = 0
+
+    local function set_font(value)
+        local kind = typeof(value)
+        if kind == "Font" then
+            label.FontFace = value
+        elseif kind == "EnumItem" then
+            if value.EnumType == Enum.Font then
+                label.Font = value
+            else
+                label.FontFace = value
+            end
+        elseif type(value) == "number" then
+            local fonts = {
+                [0] = Enum.Font.Gotham,
+                [1] = Enum.Font.SourceSans,
+                [2] = Enum.Font.SourceSansBold,
+                [3] = Enum.Font.Code
+            }
+            label.Font = fonts[value] or Enum.Font.Code
+        elseif type(value) == "string" then
+            local ok, font = pcall(Font.fromEnum, Enum.Font[value] or Enum.Font.Code)
+            if ok then label.FontFace = font end
+        end
+    end
+
+    function d:Remove()
+        if label then
+            label:Destroy()
+            label = nil
+        end
+    end
+
+    setmetatable(d, {
+        __index = data,
+        __newindex = function(self, key, value)
+            data[key] = value
+            if not label then return end
+            if key == "Text" then
+                label.Text = tostring(value)
+            elseif key == "Color" then
+                label.TextColor3 = value
+            elseif key == "Position" then
+                label.Position = UDim2.fromOffset(value.X, value.Y)
+            elseif key == "Visible" then
+                label.Visible = value == true
+            elseif key == "Size" then
+                label.TextSize = value
+            elseif key == "Center" then
+                centered = value == true
+                label.AnchorPoint = centered and Vector2.new(0.5, 0) or Vector2.new(0, 0)
+            elseif key == "Outline" then
+                outlined = value == true
+                label.TextStrokeTransparency = outlined and transparency or 1
+            elseif key == "OutlineColor" then
+                label.TextStrokeColor3 = value
+            elseif key == "Transparency" then
+                transparency = value
+                label.TextTransparency = value
+                label.TextStrokeTransparency = outlined and value or 1
+            elseif key == "ZIndex" then
+                label.ZIndex = value
+            elseif key == "Font" then
+                set_font(value)
+            elseif key == "FontFace" then
+                label.FontFace = value
+            end
+        end,
+    })
+
     for k, v in pairs(props) do d[k] = v end
     esp.drawings[d] = d
     return d
@@ -402,7 +406,7 @@ function esp:update()
             if boxPos then
                 local isTarget = esp.highlights.target.enabled and plr == esp.highlights.target.current
                 local targetCol = isTarget and esp.highlights.target.color
-                local topOff, botOff = 0, 0
+                local topOff, botOff = 0, 2
                 local h, mh = hum.Health, hum.MaxHealth
                 if mh <= 0 then mh = 100 end
                 local hPerc = math_clamp(h / mh, 0, 1)
@@ -412,11 +416,11 @@ function esp:update()
                     local col = targetCol or esp.settings.box.color
                     if objects.box.Position ~= boxPos then
                         objects.box.Position = boxPos
-                        objects.box_outline.Position = boxPos
+                        objects.box_outline.Position = boxPos - Vec2(1, 1)
                     end
                     if objects.box.Size ~= boxSize then
                         objects.box.Size = boxSize
-                        objects.box_outline.Size = boxSize
+                        objects.box_outline.Size = boxSize + Vec2(2, 2)
                     end
                     if objects.box.Color ~= col then objects.box.Color = col end
                     if not objects.box.Visible then
@@ -488,7 +492,7 @@ function esp:update()
                 if esp.settings.name.enabled then
                     local text = (esp.use_display_names and is_player and plr.DisplayName) or plr.Name
                     local col = targetCol or esp.settings.name.color
-                    local pos = Vec2(boxPos.X + boxSize.X / 2, boxPos.Y - 18 - topOff)
+                    local pos = Vec2(boxPos.X + boxSize.X / 2, boxPos.Y - 14 - topOff)
                     if objects.name.Text ~= text then objects.name.Text = text end
                     if objects.name.Color ~= col then objects.name.Color = col end
                     if objects.name.Position ~= pos then objects.name.Position = pos end
@@ -506,7 +510,7 @@ function esp:update()
                     if objects.distance.Color ~= col then objects.distance.Color = col end
                     if objects.distance.Position ~= pos then objects.distance.Position = pos end
                     if not objects.distance.Visible then objects.distance.Visible = true end
-                    botOff = botOff + 14
+                    botOff = botOff + 12
                 else
                     if objects.distance.Visible then objects.distance.Visible = false end
                 end
