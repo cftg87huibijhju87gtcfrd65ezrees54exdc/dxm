@@ -287,7 +287,10 @@ function esp:new_player(plr)
         health_text = esp:draw("Text", {Size = 10, Font = esp_font, Center = true, Outline = true, Visible = false, ZIndex = 3}),
         distance = esp:draw("Text", {Size = 10, Font = esp_font, Center = true, Outline = true, Visible = false, ZIndex = 2}),
         weapon = esp:draw("Text", {Size = 10, Font = esp_font, Center = true, Outline = true, Visible = false, ZIndex = 2}),
-        box_outline = esp:draw("Square", {Color = Color3_fromRGB(0,0,0), Thickness = 3, Visible = false, ZIndex = 0}),
+        box_outline_top = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
+        box_outline_bottom = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
+        box_outline_left = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
+        box_outline_right = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
         box = esp:draw("Square", {Thickness = 1, Visible = false, ZIndex = 1}),
         health_outline = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
         health = esp:draw("Line", {Thickness = 1, Visible = false, ZIndex = 1})
@@ -414,23 +417,35 @@ function esp:update()
 
                 if esp.settings.box.enabled then
                     local col = targetCol or esp.settings.box.color
-                    if objects.box.Position ~= boxPos then
+                    if objects.box.Position ~= boxPos or objects.box.Size ~= boxSize then
                         objects.box.Position = boxPos
-                        objects.box_outline.Position = boxPos - Vec2(1, 1)
-                    end
-                    if objects.box.Size ~= boxSize then
                         objects.box.Size = boxSize
-                        objects.box_outline.Size = boxSize + Vec2(2, 2)
+                        local left, top = boxPos.X - 1.5, boxPos.Y - 1.5
+                        local right, bottom = boxPos.X + boxSize.X + 1.5, boxPos.Y + boxSize.Y + 1.5
+                        objects.box_outline_top.From = Vec2(left, boxPos.Y)
+                        objects.box_outline_top.To = Vec2(right, boxPos.Y)
+                        objects.box_outline_bottom.From = Vec2(left, boxPos.Y + boxSize.Y)
+                        objects.box_outline_bottom.To = Vec2(right, boxPos.Y + boxSize.Y)
+                        objects.box_outline_left.From = Vec2(boxPos.X, top)
+                        objects.box_outline_left.To = Vec2(boxPos.X, bottom)
+                        objects.box_outline_right.From = Vec2(boxPos.X + boxSize.X, top)
+                        objects.box_outline_right.To = Vec2(boxPos.X + boxSize.X, bottom)
                     end
                     if objects.box.Color ~= col then objects.box.Color = col end
                     if not objects.box.Visible then
                         objects.box.Visible = true
-                        objects.box_outline.Visible = true
+                        objects.box_outline_top.Visible = true
+                        objects.box_outline_bottom.Visible = true
+                        objects.box_outline_left.Visible = true
+                        objects.box_outline_right.Visible = true
                     end
                 else
                     if objects.box.Visible then
                         objects.box.Visible = false
-                        objects.box_outline.Visible = false
+                        objects.box_outline_top.Visible = false
+                        objects.box_outline_bottom.Visible = false
+                        objects.box_outline_left.Visible = false
+                        objects.box_outline_right.Visible = false
                     end
                 end
 
@@ -538,7 +553,11 @@ function esp:update()
                 if esp.settings.health_text.enabled then
                     local text = tostring(math_floor(h))
                     local col = targetCol or esp.settings.health_text.color
-                    local pos = Vec2(boxPos.X - 25, boxPos.Y + boxSize.Y - (hPerc * boxSize.Y))
+                    local x = boxPos.X - 23
+                    if esp.settings.health_bar.side == "right" then
+                        x = boxPos.X + boxSize.X + 23
+                    end
+                    local pos = Vec2(x, boxPos.Y + boxSize.Y - (hPerc * boxSize.Y))
                     if objects.health_text.Text ~= text then objects.health_text.Text = text end
                     if objects.health_text.Color ~= col then objects.health_text.Color = col end
                     if objects.health_text.Position ~= pos then objects.health_text.Position = pos end
