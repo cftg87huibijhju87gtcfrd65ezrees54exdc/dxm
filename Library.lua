@@ -1086,9 +1086,26 @@ function Window:Preview(args)
 		line.Color = color or line.Color
 	end
 
-	function preview:Health(on, color)
+	function preview:Health(on, color, side)
 		health.Visible = on
 		health.BackgroundColor3 = color or health.BackgroundColor3
+		side = side or "left"
+		if side == "right" then
+			health.Position = offset(211, 39)
+			health.Size = offset(2, 236)
+		elseif side == "top" then
+			health.Position = offset(12, 33)
+			health.Size = offset(195, 2)
+		elseif side == "bottom" then
+			health.Position = offset(12, 279)
+			health.Size = offset(195, 2)
+		else
+			health.Position = offset(6, 39)
+			health.Size = offset(2, 236)
+		end
+		labels.Name.Position = offset(0, side == "top" and 12 or 24)
+		labels.Distance.Position = offset(0, side == "bottom" and 291 or 277)
+		labels.Weapon.Position = offset(0, side == "bottom" and 303 or 289)
 	end
 
 	function preview:Text(name, on, color, value)
@@ -1475,6 +1492,7 @@ function Library:Load(args)
 		ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 		IgnoreGuiInset = true,
 		ResetOnSpawn = false,
+		DisplayOrder = 1000,
 	})
 
 	local view = workspace.CurrentCamera.ViewportSize
