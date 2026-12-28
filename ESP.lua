@@ -178,6 +178,7 @@ function esp:draw_text(props)
     local d = {}
     local data = {}
     local centered = false
+    local right_aligned = false
     local outlined = false
     local transparency = 0
 
@@ -229,7 +230,10 @@ function esp:draw_text(props)
                 label.TextSize = value
             elseif key == "Center" then
                 centered = value == true
-                label.AnchorPoint = centered and Vector2.new(0.5, 0) or Vector2.new(0, 0)
+                label.AnchorPoint = Vector2.new(right_aligned and 1 or centered and 0.5 or 0, 0)
+            elseif key == "align" then
+                right_aligned = value == "right"
+                label.AnchorPoint = Vector2.new(right_aligned and 1 or centered and 0.5 or 0, 0)
             elseif key == "Outline" then
                 outlined = value == true
                 label.TextStrokeTransparency = outlined and transparency or 1
@@ -575,10 +579,13 @@ function esp:update()
                 if esp.settings.health_text.enabled then
                     local text = tostring(math_floor(h))
                     local col = targetCol or esp.settings.health_text.color
-                    local x = boxPos.X - 23
+                    local align = "right"
+                    local x = boxPos.X - 9
                     if esp.settings.health_bar.side == "right" then
-                        x = boxPos.X + boxSize.X + 23
+                        align = "left"
+                        x = boxPos.X + boxSize.X + 9
                     end
+                    if objects.health_text.align ~= align then objects.health_text.align = align end
                     local pos = Vec2(x, boxPos.Y + boxSize.Y - (hPerc * boxSize.Y))
                     if objects.health_text.Text ~= text then objects.health_text.Text = text end
                     if objects.health_text.Color ~= col then objects.health_text.Color = col end
