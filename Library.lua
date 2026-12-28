@@ -1387,29 +1387,6 @@ function Library.Notify(message, duration)
 	end)
 end
 
-local function watermark()
-	local format = "dextromethorphan | developer | %d fps | %d ms | %s"
-	local width = math.ceil(measure(format:format(100, 50, "00:00:00"), Regular).X) + 20
-	local frame, inner = panel(Gui, offset((workspace.CurrentCamera.ViewportSize.X - width) // 2, 18), offset(width, 36))
-	frame.ZIndex = 50
-	local label = text(inner, "", { Position = offset(9, 0), Size = UDim2.new(1, -18, 1, 0) })
-	label:GetPropertyChangedSignal("TextBounds"):Connect(function()
-		frame.Size = offset(math.ceil(label.TextBounds.X) + 20, 36)
-	end)
-	draggable(inner, frame)
-
-	local frames, elapsed = 0, 0.5
-	connect(Run.RenderStepped, function(step)
-		frames += 1
-		elapsed += step
-		if elapsed >= 0.5 then
-			local ping = math.round(LocalPlayer:GetNetworkPing() * 1000)
-			label.Text = format:format(math.min(frames / elapsed, 999), math.min(ping, 9999), os.date("%H:%M:%S"))
-			frames, elapsed = 0, 0
-		end
-	end)
-end
-
 local function keybindList()
 	local frame, inner = panel(Gui, offset(20, workspace.CurrentCamera.ViewportSize.Y * 0.55 // 1), offset(86, 28))
 	frame.ZIndex = 50
@@ -1492,8 +1469,6 @@ function Library:Load(args)
 	end
 	Regular = font("MSSansSerifBitmap", Enum.FontWeight.Regular)
 	Bold = font("MSSansSerifBitmapBold", Enum.FontWeight.Bold)
-	self.Regular = Regular
-	self.Bold = Bold
 
 	Gui = new("ScreenGui", gethui(), {
 		Name = "DXM",
@@ -1533,7 +1508,6 @@ function Library:Load(args)
 
 	self.Shown = args.AutoShow ~= false
 	window.Fade = fader(frame, self.Shown)
-	watermark()
 	keybindList()
 
 	connect(UserInput.InputBegan, function(input, processed)
