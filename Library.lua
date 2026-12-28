@@ -49,6 +49,7 @@ local function connect(signal, callback)
 end
 
 local function resolve(object, props)
+	props = props or {}
 	for prop, value in props do
 		if type(value) == "string" and prop:find("Color") then
 			themed[object] = themed[object] or {}
@@ -66,6 +67,7 @@ local function tween(object, props, time)
 end
 
 local function new(class, parent, props)
+	props = props or {}
 	local object = Instance.new(class)
 	if object:IsA("GuiObject") then
 		object.BorderSizePixel = 0
