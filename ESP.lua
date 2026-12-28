@@ -291,7 +291,10 @@ function esp:new_player(plr)
         box_outline_bottom = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
         box_outline_left = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
         box_outline_right = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
-        box = esp:draw("Square", {Thickness = 1, Visible = false, ZIndex = 1}),
+        box_top = esp:draw("Line", {Thickness = 1, Visible = false, ZIndex = 1}),
+        box_bottom = esp:draw("Line", {Thickness = 1, Visible = false, ZIndex = 1}),
+        box_left = esp:draw("Line", {Thickness = 1, Visible = false, ZIndex = 1}),
+        box_right = esp:draw("Line", {Thickness = 1, Visible = false, ZIndex = 1}),
         health_outline = esp:draw("Line", {Thickness = 3, Color = Color3_fromRGB(0,0,0), Visible = false, ZIndex = 0}),
         health = esp:draw("Line", {Thickness = 1, Visible = false, ZIndex = 1})
     }
@@ -417,31 +420,50 @@ function esp:update()
 
                 if esp.settings.box.enabled then
                     local col = targetCol or esp.settings.box.color
-                    if objects.box.Position ~= boxPos or objects.box.Size ~= boxSize then
-                        objects.box.Position = boxPos
-                        objects.box.Size = boxSize
-                        local left, top = boxPos.X - 1.5, boxPos.Y - 1.5
-                        local right, bottom = boxPos.X + boxSize.X + 1.5, boxPos.Y + boxSize.Y + 1.5
-                        objects.box_outline_top.From = Vec2(left, boxPos.Y)
-                        objects.box_outline_top.To = Vec2(right, boxPos.Y)
-                        objects.box_outline_bottom.From = Vec2(left, boxPos.Y + boxSize.Y)
-                        objects.box_outline_bottom.To = Vec2(right, boxPos.Y + boxSize.Y)
-                        objects.box_outline_left.From = Vec2(boxPos.X, top)
-                        objects.box_outline_left.To = Vec2(boxPos.X, bottom)
-                        objects.box_outline_right.From = Vec2(boxPos.X + boxSize.X, top)
-                        objects.box_outline_right.To = Vec2(boxPos.X + boxSize.X, bottom)
+                    local left, top = boxPos.X, boxPos.Y
+                    local right, bottom = left + boxSize.X, top + boxSize.Y
+                    if objects.box_top.From ~= Vec2(left - 0.5, top) or objects.box_bottom.To ~= Vec2(right + 0.5, bottom) then
+                        objects.box_top.From = Vec2(left - 0.5, top)
+                        objects.box_top.To = Vec2(right + 0.5, top)
+                        objects.box_bottom.From = Vec2(left - 0.5, bottom)
+                        objects.box_bottom.To = Vec2(right + 0.5, bottom)
+                        objects.box_left.From = Vec2(left, top - 0.5)
+                        objects.box_left.To = Vec2(left, bottom + 0.5)
+                        objects.box_right.From = Vec2(right, top - 0.5)
+                        objects.box_right.To = Vec2(right, bottom + 0.5)
                     end
-                    if objects.box.Color ~= col then objects.box.Color = col end
-                    if not objects.box.Visible then
-                        objects.box.Visible = true
+                    if objects.box_outline_top.From ~= Vec2(left - 1.5, top) or objects.box_outline_bottom.To ~= Vec2(right + 1.5, bottom) then
+                        objects.box_outline_top.From = Vec2(left - 1.5, top)
+                        objects.box_outline_top.To = Vec2(right + 1.5, top)
+                        objects.box_outline_bottom.From = Vec2(left - 1.5, bottom)
+                        objects.box_outline_bottom.To = Vec2(right + 1.5, bottom)
+                        objects.box_outline_left.From = Vec2(left, top - 1.5)
+                        objects.box_outline_left.To = Vec2(left, bottom + 1.5)
+                        objects.box_outline_right.From = Vec2(right, top - 1.5)
+                        objects.box_outline_right.To = Vec2(right, bottom + 1.5)
+                    end
+                    if objects.box_top.Color ~= col then
+                        objects.box_top.Color = col
+                        objects.box_bottom.Color = col
+                        objects.box_left.Color = col
+                        objects.box_right.Color = col
+                    end
+                    if not objects.box_top.Visible then
+                        objects.box_top.Visible = true
+                        objects.box_bottom.Visible = true
+                        objects.box_left.Visible = true
+                        objects.box_right.Visible = true
                         objects.box_outline_top.Visible = true
                         objects.box_outline_bottom.Visible = true
                         objects.box_outline_left.Visible = true
                         objects.box_outline_right.Visible = true
                     end
                 else
-                    if objects.box.Visible then
-                        objects.box.Visible = false
+                    if objects.box_top.Visible then
+                        objects.box_top.Visible = false
+                        objects.box_bottom.Visible = false
+                        objects.box_left.Visible = false
+                        objects.box_right.Visible = false
                         objects.box_outline_top.Visible = false
                         objects.box_outline_bottom.Visible = false
                         objects.box_outline_left.Visible = false
@@ -507,7 +529,7 @@ function esp:update()
                 if esp.settings.name.enabled then
                     local text = (esp.use_display_names and is_player and plr.DisplayName) or plr.Name
                     local col = targetCol or esp.settings.name.color
-                    local pos = Vec2(boxPos.X + boxSize.X / 2, boxPos.Y - 14 - topOff)
+                    local pos = Vec2(boxPos.X + boxSize.X / 2, boxPos.Y - 13 - topOff)
                     if objects.name.Text ~= text then objects.name.Text = text end
                     if objects.name.Color ~= col then objects.name.Color = col end
                     if objects.name.Position ~= pos then objects.name.Position = pos end
@@ -525,7 +547,7 @@ function esp:update()
                     if objects.distance.Color ~= col then objects.distance.Color = col end
                     if objects.distance.Position ~= pos then objects.distance.Position = pos end
                     if not objects.distance.Visible then objects.distance.Visible = true end
-                    botOff = botOff + 12
+                    botOff = botOff + 10
                 else
                     if objects.distance.Visible then objects.distance.Visible = false end
                 end
