@@ -158,7 +158,7 @@ function esp:draw(objType, props)
         label.Size = UDim2.fromOffset(0, 0)
         label.Font = Enum.Font.Code
         label.Text = ""
-        label.TextSize = 15
+        label.TextSize = 10
         label.TextColor3 = Color3_fromRGB(255, 255, 255)
         label.TextStrokeColor3 = Color3_fromRGB(0, 0, 0)
         label.TextStrokeTransparency = 1
@@ -219,7 +219,7 @@ function esp:draw(objType, props)
                     label.TextSize = value
                 elseif key == "Center" then
                     centered = value == true
-                    label.AnchorPoint = centered and Vector2.new(0.5, 0.5) or Vector2.new(0, 0)
+                    label.AnchorPoint = centered and Vector2.new(0.5, 0) or Vector2.new(0, 0)
                 elseif key == "Outline" then
                     outlined = value == true
                     label.TextStrokeTransparency = outlined and transparency or 1
