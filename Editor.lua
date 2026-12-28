@@ -1,0 +1,1 @@
+-- blehh gonna make this the default shit inside the editor later
