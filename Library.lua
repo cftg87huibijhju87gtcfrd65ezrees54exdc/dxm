@@ -799,12 +799,12 @@ function Page:Section(args)
 	end
 	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(resize)
 	resize()
-	return setmetatable({ List = list, Rows = 0 }, Section)
+	return setmetatable({ Body = list, Rows = 0 }, Section)
 end
 
 function Section:Row(height, class)
 	self.Rows += 1
-	return new(class or "Frame", self.List, {
+	return new(class or "Frame", self.Body, {
 		Size = UDim2.new(1, 0, 0, height),
 		BackgroundTransparency = 1,
 		LayoutOrder = self.Rows,
@@ -881,6 +881,110 @@ end
 
 function Section:Dropdown(args)
 	return dropdown(self:Row(40), args)
+end
+
+function Section:List(args)
+	local height = args.height or args.Height or 366
+	local flag = args.flag or args.Flag
+	local callback = args.callback or args.Callback
+	local items, rows = {}, {}
+	local row = self:Row(height)
+	local frame, body = panel(row, offset(0, 0), scale(1, 1), "Inline")
+	local holder = scroll(body, nil, scale(1, 1), 0, 0)
+	local list = { Value = nil }
+
+	local function paint()
+		for item, entry in rows do
+			local on = item == list.Value
+			entry.Label.FontFace = on and Bold or Regular
+			entry.Label.TextColor3 = on and Theme.Accent or Theme.TextInactive
+			entry.Row.BackgroundColor3 = on and Theme.HoveredElement or Theme.Inline
+		end
+	end
+
+	function list:Get()
+		return self.Value
+	end
+
+	function list:Set(value, silent)
+		self.Value = value
+		paint()
+		if not silent then
+			commit({ Flag = flag, Callback = callback }, value)
+		end
+	end
+
+	function list:SetItems(values)
+		for _, entry in rows do
+			entry.Row:Destroy()
+		end
+		table.clear(rows)
+		items = values or {}
+		for index, item in items do
+			local entry = new("TextButton", holder, {
+				Size = UDim2.new(1, 0, 0, 20),
+				BackgroundColor3 = "Inline",
+				LayoutOrder = index,
+			})
+			local label = text(entry, tostring(item), {
+				Position = offset(6, 0),
+				Size = UDim2.new(1, -6, 1, 0),
+			})
+			entry.MouseEnter:Connect(function()
+				tween(entry, { BackgroundColor3 = "HoveredElement" })
+			end)
+			entry.MouseLeave:Connect(function()
+				local on = list.Value == item
+				tween(entry, { BackgroundColor3 = on and "HoveredElement" or "Inline" })
+			end)
+			entry.MouseButton1Click:Connect(function()
+				list:Set(item)
+			end)
+			rows[item] = { Row = entry, Label = label }
+		end
+		paint()
+	end
+
+	local initial = args.value
+	if initial == nil then initial = args.default end
+	if initial == nil then initial = args.Default end
+	list:SetItems(args.values or args.Items or {})
+	if initial == nil then initial = items[1] end
+	if initial ~= nil then
+		list:Set(initial, true)
+		if flag then Library.Flags[flag] = initial end
+	end
+	if flag then
+		Library.options[flag] = { type = "list", changeState = function(value) list:Set(value) end, args = args }
+	end
+	return list
+end
+
+function Section:Preview(args)
+	local height = args.height or args.Height or 350
+	local row = self:Row(height)
+	local frame, body = panel(row, offset(0, 0), scale(1, 1), "Inline")
+	local image = new("ImageLabel", body, {
+		Position = offset(4, 4),
+		Size = UDim2.new(1, -8, 1, -30),
+		BackgroundTransparency = 1,
+		ScaleType = Enum.ScaleType.Fit,
+		Image = args.image or args.Image or "",
+	})
+	local label = text(body, args.text or args.Text or "", {
+		Position = UDim2.new(0, 4, 1, -24),
+		Size = UDim2.new(1, -8, 0, 20),
+		TextXAlignment = Enum.TextXAlignment.Center,
+		TextColor3 = "Text",
+	})
+	local preview = {}
+	function preview:SetImage(value)
+		image.Image = value or ""
+	end
+	function preview:SetText(value)
+		label.Text = value or ""
+	end
+	return preview
 end
 
 function Section:Slider(args)
