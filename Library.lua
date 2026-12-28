@@ -1,3 +1,9 @@
+--[[
+    Dextromethorphan | Library
+    \ Designed by @milujukratom
+    / Remade by @oxyhax
+]]--
+
 local UserInput = game:GetService("UserInputService")
 local Tweens = game:GetService("TweenService")
 local Run = game:GetService("RunService")
@@ -1486,6 +1492,8 @@ function Library:Load(args)
 	end
 	Regular = font("MSSansSerifBitmap", Enum.FontWeight.Regular)
 	Bold = font("MSSansSerifBitmapBold", Enum.FontWeight.Bold)
+	self.Regular = Regular
+	self.Bold = Bold
 
 	Gui = new("ScreenGui", gethui(), {
 		Name = "DXM",
