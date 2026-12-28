@@ -905,7 +905,7 @@ function Section:List(args)
 			local on = item == list.Value
 			entry.Label.FontFace = on and Bold or Regular
 			entry.Label.TextColor3 = on and Theme.Accent or Theme.TextInactive
-			entry.Row.BackgroundColor3 = on and Theme.HoveredElement or Theme.Inline
+			entry.Row.BackgroundColor3 = Theme.Inline
 		end
 	end
 
@@ -941,8 +941,7 @@ function Section:List(args)
 				tween(entry, { BackgroundColor3 = "HoveredElement" })
 			end)
 			entry.MouseLeave:Connect(function()
-				local on = list.Value == item
-				tween(entry, { BackgroundColor3 = on and "HoveredElement" or "Inline" })
+				tween(entry, { BackgroundColor3 = "Inline" })
 			end)
 			entry.MouseButton1Click:Connect(function()
 				list:Set(item)
@@ -977,12 +976,13 @@ function Section:Preview(args)
 		Position = offset(0, 0),
 		Size = scale(1, 1),
 		BackgroundTransparency = 1,
-		Ambient = Color3.fromRGB(185, 185, 185),
-		LightColor = Color3.fromRGB(255, 245, 230),
-		LightDirection = Vector3.new(-1, -1, -2),
+		Active = true,
+		Ambient = Color3.fromRGB(190, 190, 190),
+		LightColor = Color3.fromRGB(255, 255, 255),
+		LightDirection = Vector3.new(-0.6, -1, -0.4),
 		ZIndex = 1,
 	})
-	local camera = new("Camera", viewport, { FieldOfView = 60 })
+	local camera = new("Camera", viewport, { FieldOfView = 40 })
 	viewport.CurrentCamera = camera
 	local world = new("WorldModel", viewport)
 	local label = text(body, args.text or args.Text or "", {
@@ -1000,18 +1000,15 @@ function Section:Preview(args)
 	})
 	input.Active = true
 
-	local model, zoom, yaw, pitch = nil, 1, math.rad(35), math.rad(15)
+	local model, model_size
+	local zoom, yaw, pitch = 1, math.rad(45), math.rad(17)
 
 	local function update_camera()
 		if not model then return end
-		local center, size = model:GetBoundingBox()
-		local radius = math.max(size.Magnitude * 0.5, 0.1)
-		local aspect = math.max(viewport.AbsoluteSize.X, 1) / math.max(viewport.AbsoluteSize.Y, 1)
-		local half = math.tan(math.rad(camera.FieldOfView) * 0.5)
-		local fit = math.min(half, half * aspect)
-		local distance = radius / math.max(fit, 0.01) * 1.15 * zoom
+		local radius = math.max(model_size.Magnitude * 0.5, 0.1)
+		local distance = radius / math.tan(math.rad(camera.FieldOfView) * 0.5) * 1.25 * zoom
 		local orbit = Vector3.new(math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)) * distance
-		camera.CFrame = CFrame.lookAt(center + orbit, center, Vector3.new(0, 1, 0))
+		camera.CFrame = CFrame.lookAt(orbit, Vector3.new(), Vector3.new(0, 1, 0))
 	end
 
 	local dragging, last_x, last_y
@@ -1026,7 +1023,7 @@ function Section:Preview(args)
 		local dx, dy = i.Position.X - last_x, i.Position.Y - last_y
 		last_x, last_y = i.Position.X, i.Position.Y
 		yaw -= dx * 0.01
-		pitch = clamp(pitch - dy * 0.01, -math.rad(80), math.rad(80))
+		pitch = clamp(pitch - dy * 0.01, -math.rad(85), math.rad(85))
 		update_camera()
 	end)
 	connect(UserInput.InputEnded, function(i)
@@ -1042,7 +1039,6 @@ function Section:Preview(args)
 		zoom = clamp(zoom / 0.9, 0.25, 4)
 		update_camera()
 	end)
-	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(update_camera)
 
 	local preview = {}
 	function preview:SetModel(value)
@@ -1050,18 +1046,23 @@ function Section:Preview(args)
 		model = value
 		if not model then return end
 		for _, part in model:GetDescendants() do
-			if part:IsA("BasePart") then
+			local class = part.ClassName
+			if class == "Script" or class == "LocalScript" or class == "ModuleScript" or class == "Sound" or class == "ParticleEmitter" or class == "Trail" or class == "Beam" or class == "PointLight" or class == "SpotLight" or class == "SurfaceLight" or class == "Smoke" or class == "Fire" or class == "Sparkles" or class == "ClickDetector" or class == "ProximityPrompt" or class == "BillboardGui" or class == "SurfaceGui" then
+				part:Destroy()
+			elseif part:IsA("BasePart") then
 				part.Anchored = true
 				part.CanCollide = false
 				part.CanTouch = false
 				part.CanQuery = false
 				part.Massless = true
 				part.CastShadow = false
-			elseif part:IsA("Script") or part:IsA("LocalScript") or part:IsA("ModuleScript") or part:IsA("Sound") then
-				part:Destroy()
 			end
 		end
 		model.Parent = world
+		local center, size = model:GetBoundingBox()
+		if size.Magnitude < 0.1 then size = Vector3.new(2, 2, 2) end
+		model:PivotTo(model:GetPivot() - center.Position)
+		model_size = size
 		update_camera()
 		task.defer(update_camera)
 	end
@@ -1069,7 +1070,7 @@ function Section:Preview(args)
 		label.Text = value or ""
 	end
 	function preview:ResetView()
-		zoom, yaw, pitch = 1, math.rad(35), math.rad(15)
+		zoom, yaw, pitch = 1, math.rad(45), math.rad(17)
 		update_camera()
 	end
 	return preview
