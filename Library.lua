@@ -1722,6 +1722,586 @@ function Page:new_section(side, name)
 	return self:Section({ Name = name or "", Side = Side })
 end
 
+function Page:new_editor(args)
+	self.Left.Visible = false
+	self.Center.Visible = false
+
+	local luas_editor = Instance.new("Frame")
+	luas_editor.BackgroundColor3 = Theme.Frame
+	luas_editor.BorderSizePixel = 0
+	luas_editor.Position = UDim2.fromOffset(6, 14)
+	luas_editor.Size = UDim2.new(2 / 3, -12, 1, -20)
+	luas_editor.Parent = self.Frame
+
+	local luas_editor_stroke = Instance.new("UIStroke")
+	luas_editor_stroke.Color = Theme.Outline
+	luas_editor_stroke.LineJoinMode = Enum.LineJoinMode.Miter
+	luas_editor_stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	luas_editor_stroke.Parent = luas_editor
+
+	local luas_inner = Instance.new("Frame")
+	luas_inner.BackgroundColor3 = Theme.Background
+	luas_inner.BorderSizePixel = 0
+	luas_inner.Position = UDim2.fromOffset(1, 1)
+	luas_inner.Size = UDim2.new(1, -2, 1, -2)
+	luas_inner.Parent = luas_editor
+
+	local luas_gutter = Instance.new("Frame")
+	luas_gutter.BackgroundColor3 = Theme.Frame
+	luas_gutter.BorderSizePixel = 0
+	luas_gutter.Position = UDim2.fromOffset(6, 8)
+	luas_gutter.Size = UDim2.new(0, 30, 1, -16)
+	luas_gutter.ClipsDescendants = true
+	luas_gutter.ZIndex = 4
+	luas_gutter.Parent = luas_inner
+
+	local luas_gutter_stroke = Instance.new("UIStroke")
+	luas_gutter_stroke.Color = Theme.Outline
+	luas_gutter_stroke.LineJoinMode = Enum.LineJoinMode.Miter
+	luas_gutter_stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	luas_gutter_stroke.Parent = luas_gutter
+
+	local luas_gutter_line = Instance.new("Frame")
+	luas_gutter_line.BackgroundColor3 = Theme.Inline
+	luas_gutter_line.BorderSizePixel = 0
+	luas_gutter_line.Position = UDim2.new(1, -1, 0, 0)
+	luas_gutter_line.Size = UDim2.new(0, 1, 1, 0)
+	luas_gutter_line.Parent = luas_gutter
+
+	local luas_numbers = Instance.new("TextBox")
+	luas_numbers.BackgroundTransparency = 1
+	luas_numbers.BorderSizePixel = 0
+	luas_numbers.Position = UDim2.fromOffset(0, 2)
+	luas_numbers.Size = UDim2.new(1, -4, 0, 20)
+	luas_numbers.Text = "1"
+	luas_numbers.MultiLine = true
+	luas_numbers.TextEditable = false
+	luas_numbers.TextWrapped = false
+	luas_numbers.ClearTextOnFocus = false
+	luas_numbers.TextSize = 11
+	luas_numbers.LineHeight = 1.33
+	luas_numbers.FontFace = Regular
+	luas_numbers.TextColor3 = Theme.TextInactive
+	luas_numbers.TextXAlignment = Enum.TextXAlignment.Right
+	luas_numbers.TextYAlignment = Enum.TextYAlignment.Top
+	luas_numbers.ZIndex = 5
+	luas_numbers.Parent = luas_gutter
+
+	local luas_scroll = Instance.new("ScrollingFrame")
+	luas_scroll.BackgroundColor3 = Theme.Inline
+	luas_scroll.BorderSizePixel = 0
+	luas_scroll.Position = UDim2.fromOffset(36, 8)
+	luas_scroll.Size = UDim2.new(1, -44, 1, -16)
+	luas_scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+	luas_scroll.AutomaticCanvasSize = Enum.AutomaticSize.None
+	luas_scroll.CanvasSize = UDim2.fromOffset(0, 0)
+	luas_scroll.ScrollBarThickness = 0
+	luas_scroll.ClipsDescendants = true
+	luas_scroll.Parent = luas_inner
+	luas_scroll.ScrollBarThickness = 0
+
+	local luas_scroll_stroke = Instance.new("UIStroke")
+	luas_scroll_stroke.Color = Theme.Outline
+	luas_scroll_stroke.LineJoinMode = Enum.LineJoinMode.Miter
+	luas_scroll_stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	luas_scroll_stroke.Parent = luas_scroll
+
+	local luas_syntax = Instance.new("TextLabel")
+	luas_syntax.BackgroundColor3 = Theme.Inline
+	luas_syntax.BackgroundTransparency = 1
+	luas_syntax.BorderSizePixel = 0
+	luas_syntax.Position = UDim2.fromOffset(4, 2)
+	luas_syntax.Size = UDim2.fromOffset(320, 360)
+	luas_syntax.Text = ""
+	luas_syntax.RichText = true
+	luas_syntax.TextWrapped = false
+	luas_syntax.TextSize = 11
+	luas_syntax.LineHeight = 1.33
+	luas_syntax.FontFace = Regular
+	luas_syntax.TextColor3 = Theme.Text
+	luas_syntax.TextXAlignment = Enum.TextXAlignment.Left
+	luas_syntax.TextYAlignment = Enum.TextYAlignment.Top
+	luas_syntax.Active = false
+	luas_syntax.ZIndex = 5
+	luas_syntax.Parent = luas_scroll
+
+	local luas_input = Instance.new("TextBox")
+	luas_input.BackgroundTransparency = 1
+	luas_input.BorderSizePixel = 0
+	luas_input.Position = UDim2.fromOffset(-10000, -10000)
+	luas_input.Size = UDim2.fromOffset(200, 20)
+	luas_input.Text = ""
+	luas_input.MultiLine = true
+	luas_input.ClearTextOnFocus = false
+	luas_input.TextWrapped = false
+	luas_input.TextSize = 11
+	luas_input.LineHeight = 1.33
+	luas_input.FontFace = Regular
+	luas_input.TextColor3 = Theme.Inline
+	luas_input.TextTransparency = 1
+	luas_input.TextXAlignment = Enum.TextXAlignment.Left
+	luas_input.TextYAlignment = Enum.TextYAlignment.Top
+	luas_input.ZIndex = 4
+	luas_input.Parent = luas_inner
+
+	local luas_caret = Instance.new("Frame")
+	luas_caret.BackgroundColor3 = Theme.Text
+	luas_caret.BorderSizePixel = 0
+	luas_caret.Position = UDim2.fromOffset(4, 2)
+	luas_caret.Size = UDim2.fromOffset(1, 13)
+	luas_caret.Visible = false
+	luas_caret.ZIndex = 6
+	luas_caret.Parent = luas_scroll
+
+	local luas_measure = Instance.new("TextBox")
+	luas_measure.BackgroundTransparency = 1
+	luas_measure.BorderSizePixel = 0
+	luas_measure.Position = UDim2.fromOffset(4, -1000)
+	luas_measure.Size = UDim2.fromOffset(100000, 20)
+	luas_measure.Text = ""
+	luas_measure.MultiLine = true
+	luas_measure.TextEditable = false
+	luas_measure.TextWrapped = false
+	luas_measure.ClearTextOnFocus = false
+	luas_measure.TextSize = 11
+	luas_measure.LineHeight = 1.33
+	luas_measure.FontFace = Regular
+	luas_measure.TextTransparency = 1
+	luas_measure.TextXAlignment = Enum.TextXAlignment.Left
+	luas_measure.TextYAlignment = Enum.TextYAlignment.Top
+	luas_measure.Parent = luas_inner
+
+	local luas_glyph = Instance.new("TextBox")
+	luas_glyph.BackgroundTransparency = 1
+	luas_glyph.BorderSizePixel = 0
+	luas_glyph.Position = UDim2.fromOffset(-1000, -1000)
+	luas_glyph.Size = UDim2.fromOffset(100, 100)
+	luas_glyph.Text = "X"
+	luas_glyph.MultiLine = true
+	luas_glyph.TextEditable = false
+	luas_glyph.TextWrapped = false
+	luas_glyph.ClearTextOnFocus = false
+	luas_glyph.TextSize = 11
+	luas_glyph.LineHeight = 1.33
+	luas_glyph.FontFace = Regular
+	luas_glyph.TextTransparency = 1
+	luas_glyph.TextXAlignment = Enum.TextXAlignment.Left
+	luas_glyph.TextYAlignment = Enum.TextYAlignment.Top
+	luas_glyph.Parent = luas_inner
+
+	local luas_lines_measure = Instance.new("TextBox")
+	luas_lines_measure.BackgroundTransparency = 1
+	luas_lines_measure.BorderSizePixel = 0
+	luas_lines_measure.Position = UDim2.fromOffset(-1000, -1000)
+	luas_lines_measure.Size = UDim2.fromOffset(100, 100)
+	luas_lines_measure.Text = "X\nX"
+	luas_lines_measure.MultiLine = true
+	luas_lines_measure.TextEditable = false
+	luas_lines_measure.TextWrapped = false
+	luas_lines_measure.ClearTextOnFocus = false
+	luas_lines_measure.TextSize = 11
+	luas_lines_measure.LineHeight = 1.33
+	luas_lines_measure.FontFace = Regular
+	luas_lines_measure.TextTransparency = 1
+	luas_lines_measure.TextXAlignment = Enum.TextXAlignment.Left
+	luas_lines_measure.TextYAlignment = Enum.TextYAlignment.Top
+	luas_lines_measure.Parent = luas_inner
+
+	local luas_keywords = {
+		["and"] = true,
+		["break"] = true,
+		["continue"] = true,
+		["do"] = true,
+		["else"] = true,
+		["elseif"] = true,
+		["end"] = true,
+		["false"] = true,
+		["for"] = true,
+		["function"] = true,
+		["if"] = true,
+		["in"] = true,
+		["local"] = true,
+		["nil"] = true,
+		["not"] = true,
+		["or"] = true,
+		["repeat"] = true,
+		["return"] = true,
+		["then"] = true,
+		["true"] = true,
+		["until"] = true,
+		["while"] = true,
+	}
+	local luas_line_step = 15
+	local luas_sel_anchor, luas_sel_cursor
+	local luas_sel_frames = {}
+	local luas_prev_text = ""
+	local luas_expected_text
+	local luas_dragging = false
+
+	local function luas_clear_selection()
+		luas_sel_anchor, luas_sel_cursor = nil, nil
+		for _, frame in luas_sel_frames do frame:Destroy() end
+		table.clear(luas_sel_frames)
+	end
+
+	local function luas_draw_selection()
+		for _, frame in luas_sel_frames do frame:Destroy() end
+		table.clear(luas_sel_frames)
+		local source = luas_input.Text
+		local anchor, cursor = luas_sel_anchor, luas_sel_cursor
+		if not anchor or not cursor or anchor == cursor then return end
+		local sel_start = math.clamp(math.min(anchor, cursor), 1, #source + 1)
+		local sel_end = math.clamp(math.max(anchor, cursor), 1, #source + 1)
+		if sel_start >= sel_end then return end
+		local before = source:sub(1, sel_start - 1)
+		local line = select(2, before:gsub("\n", ""))
+		local line_start = sel_start - #(before:match("([^\n]*)$") or "")
+		local pos = sel_start
+		while pos < sel_end do
+			local nl = source:find("\n", pos, true)
+			local seg_end = nl and math.min(nl, sel_end) or sel_end
+			local line_end = source:find("\n", line_start, true) or #source + 1
+			local line_text = source:sub(line_start, line_end - 1)
+			local col_start = pos - line_start
+			local col_end = seg_end - line_start
+			luas_measure.Text = line_text:sub(1, col_start)
+			local x1 = col_start == 0 and 0 or luas_measure.TextBounds.X
+			luas_measure.Text = line_text:sub(1, col_end)
+			local x2 = col_end == 0 and 0 or luas_measure.TextBounds.X
+			local width = x2 - x1
+			if nl and seg_end == nl then width += 4 end
+			local frame = Instance.new("Frame")
+			frame.BackgroundColor3 = Theme.Accent
+			frame.BackgroundTransparency = 0.6
+			frame.BorderSizePixel = 0
+			frame.Position = UDim2.fromOffset(4 + x1, 2 + line * luas_line_step)
+			frame.Size = UDim2.fromOffset(math.max(width, 2), luas_line_step - 1)
+			frame.ZIndex = 4
+			frame.Active = false
+			frame.Parent = luas_scroll
+			table.insert(luas_sel_frames, frame)
+			if not nl or nl >= sel_end then break end
+			pos = nl + 1
+			line += 1
+			line_start = pos
+		end
+	end
+
+	local function luas_position_at(position)
+		local source = luas_input.Text
+		local x = position.X - luas_scroll.AbsolutePosition.X + luas_scroll.CanvasPosition.X - 4
+		local y = position.Y - luas_scroll.AbsolutePosition.Y + luas_scroll.CanvasPosition.Y - 2
+		local lines = {}
+		for line in (source .. "\n"):gmatch("(.-)\n") do table.insert(lines, line) end
+		local target_line = math.clamp(math.floor(y / luas_line_step) + 1, 1, #lines)
+		local line_text = lines[target_line] or ""
+		local start = 1
+		for i = 1, target_line - 1 do
+			start += #(lines[i] or "") + 1
+		end
+		local column = 0
+		for i = 1, #line_text do
+			luas_measure.Text = line_text:sub(1, i)
+			if luas_measure.TextBounds.X > x then
+				break
+			end
+			column = i
+		end
+		return math.clamp(start + column, 1, #source + 1)
+	end
+
+	luas_input:GetPropertyChangedSignal("Text"):Connect(function()
+		local source = luas_input.Text
+		local from_self = luas_expected_text ~= nil and luas_expected_text == source
+		luas_expected_text = nil
+		local clean = source:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("\t", "    "):gsub("[%z\1-\8\11-\31]", "")
+		if clean ~= source then
+			local cursor = math.max(1, luas_input.CursorPosition)
+			local before = source:sub(1, cursor - 1):gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("\t", "    "):gsub("[%z\1-\8\11-\31]", "")
+			luas_clear_selection()
+			luas_expected_text = clean
+			luas_prev_text = clean
+			luas_input.Text = clean
+			luas_input.CursorPosition = math.clamp(#before + 1, 1, #clean + 1)
+			return
+		end
+		if not from_self and luas_sel_anchor and luas_sel_cursor and luas_sel_anchor ~= luas_sel_cursor and source ~= luas_prev_text then
+			local old = luas_prev_text
+			local prefix = 0
+			local limit = math.min(#old, #source)
+			while prefix < limit and old:byte(prefix + 1) == source:byte(prefix + 1) do prefix += 1 end
+			local suffix = 0
+			limit = math.min(#old - prefix, #source - prefix)
+			while suffix < limit and old:byte(#old - suffix) == source:byte(#source - suffix) do suffix += 1 end
+			local inserted = source:sub(prefix + 1, #source - suffix)
+			local sel_start = math.clamp(math.min(luas_sel_anchor, luas_sel_cursor), 1, #old + 1)
+			local sel_end = math.clamp(math.max(luas_sel_anchor, luas_sel_cursor), 1, #old + 1)
+			local new_text = old:sub(1, sel_start - 1) .. inserted .. old:sub(sel_end)
+			local new_cursor = math.clamp(sel_start + #inserted, 1, #new_text + 1)
+			luas_clear_selection()
+			luas_input.CursorPosition = new_cursor
+			if new_text ~= source then
+				luas_expected_text = new_text
+				luas_prev_text = new_text
+				luas_input.Text = new_text
+				return
+			end
+		end
+		local result = {}
+		local index = 1
+		while index <= #source do
+			local char = source:sub(index, index)
+			local rest = source:sub(index)
+			if char == "\n" or char == " " or char == "\t" then
+				local stop = index + 1
+				while stop <= #source do
+					local c = source:sub(stop, stop)
+					if c ~= "\n" and c ~= " " and c ~= "\t" then break end
+					stop += 1
+				end
+				result[#result + 1] = source:sub(index, stop - 1)
+				index = stop
+				continue
+			end
+			local token, shade
+			if rest:sub(1, 2) == "--" then
+				token = rest:match("^[^\n]*") or rest
+				shade = Theme.TextInactive
+			elseif char == '"' or char == "'" then
+				local stop = index + 1
+				while stop <= #source do
+					local next_char = source:sub(stop, stop)
+					if next_char == "\\" then
+						stop += 2
+					elseif next_char == char then
+						stop += 1
+						break
+					else
+						stop += 1
+					end
+				end
+				token = source:sub(index, stop - 1)
+				shade = Color3.fromRGB(142, 201, 142)
+			elseif char:match("[%a_]") then
+				token = rest:match("^[%a_][%w_]*") or char
+				shade = luas_keywords[token] and Theme.Accent or Theme.Text
+			elseif char:match("%d") then
+				token = rest:match("^%d[%w%.]*") or char
+				shade = Color3.fromRGB(144, 174, 232)
+			else
+				token = char
+				shade = Theme.Text
+			end
+			local escaped = token:gsub("&", "&amp;"):gsub("<", "&lt;"):gsub(">", "&gt;")
+			result[#result + 1] = '<font color="#' .. shade:ToHex() .. '">' .. escaped .. '</font>'
+			index += #token
+		end
+		luas_syntax.Text = table.concat(result)
+
+		local line_count, longest = 0, 0
+		for text_line in (source .. "\n"):gmatch("(.-)\n") do
+			line_count += 1
+			if #text_line > longest then longest = #text_line end
+		end
+		local line_numbers = {}
+		for i = 1, line_count do line_numbers[i] = tostring(i) end
+		luas_numbers.Text = table.concat(line_numbers, "\n")
+
+		luas_line_step = luas_lines_measure.TextBounds.Y - luas_glyph.TextBounds.Y
+		if luas_line_step < 15 then luas_line_step = 15 end
+		local width = math.max(330, luas_scroll.AbsoluteSize.X - 8, luas_input.TextBounds.X + 20, longest * 8 + 20)
+		local height = math.max(376, luas_scroll.AbsoluteSize.Y - 6, luas_input.TextBounds.Y + 10, line_count * luas_line_step + 14)
+		luas_input.TextColor3 = Theme.Inline
+		luas_input.TextTransparency = 1
+		luas_syntax.Size = UDim2.fromOffset(width, height)
+		luas_numbers.Size = UDim2.new(1, -4, 0, height)
+		luas_scroll.CanvasSize = UDim2.fromOffset(width + 8, height + 6)
+		luas_scroll.ScrollBarThickness = 0
+		luas_numbers.Position = UDim2.fromOffset(0, 2 - luas_scroll.CanvasPosition.Y)
+		local cursor = math.max(1, luas_input.CursorPosition)
+		local before = source:sub(1, cursor - 1)
+		local line = select(2, before:gsub("\n", ""))
+		local last_line = before:match("([^\n]*)$") or ""
+		luas_measure.Text = last_line
+		local caret_x = last_line == "" and 0 or luas_measure.TextBounds.X
+		luas_caret.Position = UDim2.fromOffset(4 + caret_x, 2 + line * luas_line_step)
+		luas_caret.Size = UDim2.fromOffset(1, luas_line_step - 2)
+		luas_caret.Visible = luas_input:IsFocused()
+		luas_prev_text = source
+		luas_draw_selection()
+	end)
+
+	luas_input:GetPropertyChangedSignal("CursorPosition"):Connect(function()
+		local source = luas_input.Text
+		local cursor = math.max(1, luas_input.CursorPosition)
+		local before = source:sub(1, cursor - 1)
+		local line = select(2, before:gsub("\n", ""))
+		local last_line = before:match("([^\n]*)$") or ""
+		luas_measure.Text = last_line
+		local caret_x = last_line == "" and 0 or luas_measure.TextBounds.X
+		luas_caret.Position = UDim2.fromOffset(4 + caret_x, 2 + line * luas_line_step)
+		luas_caret.Size = UDim2.fromOffset(1, luas_line_step - 2)
+		luas_caret.Visible = luas_input:IsFocused()
+	end)
+
+	luas_input.Focused:Connect(function()
+		luas_caret.Visible = true
+	end)
+	luas_input.FocusLost:Connect(function(enter_pressed)
+		luas_caret.Visible = false
+		luas_dragging = false
+		if not enter_pressed then
+			luas_clear_selection()
+		end
+		if enter_pressed then
+			task.defer(function()
+				if luas_editor.Parent then
+					luas_input:CaptureFocus()
+				end
+			end)
+		end
+	end)
+
+	luas_scroll:GetPropertyChangedSignal("CanvasPosition"):Connect(function()
+		luas_numbers.Position = UDim2.fromOffset(0, 2 - luas_scroll.CanvasPosition.Y)
+	end)
+
+	luas_scroll.InputBegan:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+			return
+		end
+		luas_input:CaptureFocus()
+		local position = luas_position_at(input.Position)
+		local shift = UserInput:IsKeyDown(Enum.KeyCode.LeftShift) or UserInput:IsKeyDown(Enum.KeyCode.RightShift)
+		if shift then
+			if not luas_sel_anchor then
+				luas_sel_anchor = math.clamp(luas_input.CursorPosition, 1, #luas_input.Text + 1)
+			end
+			luas_sel_cursor = position
+		else
+			luas_sel_anchor, luas_sel_cursor = position, position
+		end
+		luas_dragging = true
+		luas_input.CursorPosition = position
+		luas_draw_selection()
+	end)
+
+	UserInput.InputChanged:Connect(function(input)
+		if not luas_dragging then return end
+		if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		local position = luas_position_at(input.Position)
+		luas_sel_cursor = position
+		luas_input.CursorPosition = position
+		luas_draw_selection()
+	end)
+
+	UserInput.InputEnded:Connect(function(input)
+		if not luas_dragging then return end
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then return end
+		luas_dragging = false
+		if not luas_sel_anchor or not luas_sel_cursor or luas_sel_anchor == luas_sel_cursor then
+			luas_clear_selection()
+		end
+	end)
+
+	UserInput.InputBegan:Connect(function(input)
+		if not luas_input:IsFocused() then return end
+		local ctrl = UserInput:IsKeyDown(Enum.KeyCode.LeftControl) or UserInput:IsKeyDown(Enum.KeyCode.RightControl)
+		if ctrl and input.UserInputType == Enum.UserInputType.Keyboard then
+			local source = luas_input.Text
+			local anchor, cursor = luas_sel_anchor, luas_sel_cursor
+			local selected = anchor and cursor and anchor ~= cursor
+			local sel_start = selected and math.clamp(math.min(anchor, cursor), 1, #source + 1) or math.clamp(luas_input.CursorPosition, 1, #source + 1)
+			local sel_end = selected and math.clamp(math.max(anchor, cursor), 1, #source + 1) or sel_start
+			if input.KeyCode == Enum.KeyCode.A then
+				luas_sel_anchor, luas_sel_cursor = 1, #source + 1
+				luas_input.CursorPosition = #source + 1
+				luas_draw_selection()
+				return
+			elseif input.KeyCode == Enum.KeyCode.C then
+				if selected and setclipboard then pcall(setclipboard, source:sub(sel_start, sel_end - 1)) end
+				return
+			elseif input.KeyCode == Enum.KeyCode.X then
+				if selected then
+					if setclipboard then pcall(setclipboard, source:sub(sel_start, sel_end - 1)) end
+					local new_text = source:sub(1, sel_start - 1) .. source:sub(sel_end)
+					luas_clear_selection()
+					if new_text ~= source then
+						luas_expected_text = new_text
+						luas_prev_text = new_text
+						luas_input.Text = new_text
+					end
+					luas_input.CursorPosition = math.clamp(sel_start, 1, #new_text + 1)
+				end
+				return
+			elseif input.KeyCode == Enum.KeyCode.V then
+				local clip = ""
+				if getclipboard then
+					local ok, value = pcall(getclipboard)
+					if ok and value ~= nil then clip = tostring(value) end
+				end
+				clip = clip:gsub("\r\n", "\n"):gsub("\r", "\n"):gsub("\t", "    "):gsub("[%z\1-\8\11-\31]", "")
+				if clip ~= "" or selected then
+					local new_text = source:sub(1, sel_start - 1) .. clip .. source:sub(sel_end)
+					local new_cursor = sel_start + #clip
+					luas_clear_selection()
+					if new_text ~= source then
+						luas_expected_text = new_text
+						luas_prev_text = new_text
+						luas_input.Text = new_text
+					end
+					luas_input.CursorPosition = math.clamp(new_cursor, 1, #new_text + 1)
+				end
+				return
+			end
+		end
+		if input.KeyCode == Enum.KeyCode.Tab then
+			local source = luas_input.Text
+			local anchor, cursor = luas_sel_anchor, luas_sel_cursor
+			local selected = anchor and cursor and anchor ~= cursor
+			local sel_start = selected and math.clamp(math.min(anchor, cursor), 1, #source + 1) or math.clamp(luas_input.CursorPosition, 1, #source + 1)
+			local sel_end = selected and math.clamp(math.max(anchor, cursor), 1, #source + 1) or sel_start
+			local new_text = source:sub(1, sel_start - 1) .. "    " .. source:sub(sel_end)
+			local new_cursor = sel_start + 4
+			luas_clear_selection()
+			if new_text ~= source then
+				luas_expected_text = new_text
+				luas_prev_text = new_text
+				luas_input.Text = new_text
+			end
+			luas_input.CursorPosition = math.clamp(new_cursor, 1, #new_text + 1)
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.Keyboard then
+			local code = input.KeyCode
+			if code == Enum.KeyCode.Left or code == Enum.KeyCode.Right or code == Enum.KeyCode.Up or code == Enum.KeyCode.Down or code == Enum.KeyCode.Home or code == Enum.KeyCode.End or code == Enum.KeyCode.PageUp or code == Enum.KeyCode.PageDown then
+				luas_clear_selection()
+			end
+		end
+	end)
+
+	task.spawn(function()
+		while luas_editor.Parent do
+			task.wait(0.5)
+			if luas_input:IsFocused() then
+				luas_caret.Visible = not luas_caret.Visible
+			else
+				luas_caret.Visible = false
+			end
+		end
+	end)
+
+	luas_input.Text = tostring(args and args.text or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+	return {
+		Get = function()
+			return luas_input.Text
+		end,
+		Set = function(_, value)
+			luas_input.Text = tostring(value or ""):gsub("\r\n", "\n"):gsub("\r", "\n")
+		end,
+	}
+end
+
 function Library:create_page(name)
 	return self.Window:Page({ Name = name })
 end
