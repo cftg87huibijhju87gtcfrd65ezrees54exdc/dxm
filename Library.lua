@@ -786,7 +786,8 @@ end
 
 function Page:Section(args)
 	local Column = args.Side == "Right" and self.Right or args.Side == "Center" and self.Center or self.Left
-	local frame, inner = panel(Column, nil, nil, "Inline")
+	local parent = args.Position and self.Frame or Column
+	local frame, inner = panel(parent, args.Position, args.Size, "Inline")
 	title(frame, args.Name)
 	local list = new("Frame", inner, {
 		Position = offset(10, 10),
@@ -794,12 +795,14 @@ function Page:Section(args)
 		BackgroundTransparency = 1,
 	})
 	local layout = new("UIListLayout", list, { SortOrder = Enum.SortOrder.LayoutOrder })
-	local function resize()
-		frame.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y + 20)
+	if not args.Position then
+		local function resize()
+			frame.Size = UDim2.new(1, 0, 0, layout.AbsoluteContentSize.Y + 20)
+		end
+		layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(resize)
+		resize()
 	end
-	layout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(resize)
-	resize()
-	return setmetatable({ Body = list, Rows = 0 }, Section)
+	return setmetatable({ Body = list, Rows = 0, Frame = frame }, Section)
 end
 
 function Section:Row(height, class)
@@ -884,11 +887,13 @@ function Section:Dropdown(args)
 end
 
 function Section:List(args)
+	local fill = args.fill or args.Fill
 	local height = args.height or args.Height or 366
 	local flag = args.flag or args.Flag
 	local callback = args.callback or args.Callback
 	local items, rows = {}, {}
-	local row = self:Row(height)
+	local row = self:Row(fill and 0 or height)
+	if fill then row.Size = scale(1, 1) end
 	local frame, body = panel(row, offset(0, 0), scale(1, 1), "Inline")
 	local holder = scroll(body, nil, scale(1, 1), 0, 0)
 	local list = { Value = nil }
@@ -948,7 +953,7 @@ function Section:List(args)
 	local initial = args.value
 	if initial == nil then initial = args.default end
 	if initial == nil then initial = args.Default end
-	list:SetItems(args.values or args.items or args.Items or {})
+	list:SetItems(args.values or args.Values or args.items or args.Items or {})
 	if initial == nil then initial = items[1] end
 	if initial ~= nil then
 		list:Set(initial, true)
@@ -961,28 +966,109 @@ function Section:List(args)
 end
 
 function Section:Preview(args)
-	local height = args.height or args.Height or 350
-	local row = self:Row(height)
+	local fill = args.fill or args.Fill
+	local height = args.height or args.Height or 366
+	local row = self:Row(fill and 0 or height)
+	if fill then row.Size = scale(1, 1) end
 	local frame, body = panel(row, offset(0, 0), scale(1, 1), "Inline")
-	local image = new("ImageLabel", body, {
-		Position = offset(4, 4),
-		Size = UDim2.new(1, -8, 1, -30),
+	local viewport = new("ViewportFrame", body, {
+		Position = offset(0, 0),
+		Size = scale(1, 1),
 		BackgroundTransparency = 1,
-		ScaleType = Enum.ScaleType.Fit,
-		Image = args.image or args.Image or "",
+		Ambient = Color3.fromRGB(185, 185, 185),
+		LightColor = Color3.fromRGB(255, 245, 230),
+		LightDirection = Vector3.new(-1, -1, -2),
+		ZIndex = 1,
 	})
+	local camera = new("Camera", viewport, { FieldOfView = 60 })
+	viewport.CurrentCamera = camera
+	local world = new("WorldModel", viewport)
 	local label = text(body, args.text or args.Text or "", {
 		Position = UDim2.new(0, 4, 1, -24),
 		Size = UDim2.new(1, -8, 0, 20),
 		TextXAlignment = Enum.TextXAlignment.Center,
 		TextColor3 = "Text",
+		ZIndex = 2,
 	})
+	local input = new("TextButton", body, {
+		Position = offset(0, 0),
+		Size = scale(1, 1),
+		BackgroundTransparency = 1,
+		ZIndex = 3,
+	})
+	input.Active = true
+
+	local model, zoom, yaw, pitch = nil, 1, math.rad(35), math.rad(15)
+
+	local function update_camera()
+		if not model then return end
+		local center, size = model:GetBoundingBox()
+		local radius = math.max(size.Magnitude * 0.5, 0.1)
+		local aspect = math.max(viewport.AbsoluteSize.X, 1) / math.max(viewport.AbsoluteSize.Y, 1)
+		local half = math.tan(math.rad(camera.FieldOfView) * 0.5)
+		local fit = math.min(half, half * aspect)
+		local distance = radius / math.max(fit, 0.01) * 1.15 * zoom
+		local orbit = Vector3.new(math.sin(yaw) * math.cos(pitch), math.sin(pitch), math.cos(yaw) * math.cos(pitch)) * distance
+		camera.CFrame = CFrame.lookAt(center + orbit, center, Vector3.new(0, 1, 0))
+	end
+
+	local dragging, last_x, last_y
+	input.InputBegan:Connect(function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			dragging, last_x, last_y = true, i.Position.X, i.Position.Y
+		end
+	end)
+	connect(UserInput.InputChanged, function(i)
+		if not dragging then return end
+		if i.UserInputType ~= Enum.UserInputType.MouseMovement and i.UserInputType ~= Enum.UserInputType.Touch then return end
+		local dx, dy = i.Position.X - last_x, i.Position.Y - last_y
+		last_x, last_y = i.Position.X, i.Position.Y
+		yaw -= dx * 0.01
+		pitch = clamp(pitch - dy * 0.01, -math.rad(80), math.rad(80))
+		update_camera()
+	end)
+	connect(UserInput.InputEnded, function(i)
+		if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+			dragging = false
+		end
+	end)
+	input.MouseWheelForward:Connect(function()
+		zoom = clamp(zoom * 0.9, 0.25, 4)
+		update_camera()
+	end)
+	input.MouseWheelBackward:Connect(function()
+		zoom = clamp(zoom / 0.9, 0.25, 4)
+		update_camera()
+	end)
+	viewport:GetPropertyChangedSignal("AbsoluteSize"):Connect(update_camera)
+
 	local preview = {}
-	function preview:SetImage(value)
-		image.Image = value or ""
+	function preview:SetModel(value)
+		if model then model:Destroy() end
+		model = value
+		if not model then return end
+		for _, part in model:GetDescendants() do
+			if part:IsA("BasePart") then
+				part.Anchored = true
+				part.CanCollide = false
+				part.CanTouch = false
+				part.CanQuery = false
+				part.Massless = true
+				part.CastShadow = false
+			elseif part:IsA("Script") or part:IsA("LocalScript") or part:IsA("ModuleScript") or part:IsA("Sound") then
+				part:Destroy()
+			end
+		end
+		model.Parent = world
+		update_camera()
+		task.defer(update_camera)
 	end
 	function preview:SetText(value)
 		label.Text = value or ""
+	end
+	function preview:ResetView()
+		zoom, yaw, pitch = 1, math.rad(35), math.rad(15)
+		update_camera()
 	end
 	return preview
 end
@@ -1824,6 +1910,10 @@ function Page:new_section(side, name)
 	local pos = type(side) == "string" and side:lower() or "left"
 	local Side = pos == "right" and "Right" or pos == "center" and "Center" or "Left"
 	return self:Section({ Name = name or "", Side = Side })
+end
+
+function Page:new_fixed_section(name, position, size)
+	return self:Section({ Name = name or "", Position = position, Size = size })
 end
 
 function Page:new_editor(args)
