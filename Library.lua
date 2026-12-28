@@ -458,8 +458,10 @@ local function keypicker(row, args, toggle)
 	local function activate(on)
 		if toggle then
 			toggle:Set(on)
+			self.Active = toggle.Value
+		else
+			self.Active = on
 		end
-		self.Active = on
 		Library.RefreshKeybinds()
 	end
 
@@ -497,7 +499,15 @@ local function keypicker(row, args, toggle)
 		if toggle then
 			toggle.Always = mode == "Always"
 		end
-		activate(mode == "Always" or mode == "Toggle" and toggle ~= nil and toggle.Value)
+		if mode == "Always" then
+			activate(true)
+		elseif mode == "Hold" then
+			activate(false)
+		elseif toggle then
+			activate(toggle.Value)
+		else
+			activate(self.Active)
+		end
 	end
 
 	label.MouseButton1Click:Connect(function()
@@ -1882,14 +1892,14 @@ local function oldKeyArgs(args)
 	return {
 		Name = args.text or args.name,
 		Default = args.key or args.default,
-		Mode = args.mode or "Hold",
+		Mode = args.mode or args.Mode,
 		Flag = args.flag,
 	}
 end
 
-local function oldKeybind(row, args)
+local function oldKeybind(row, args, toggle)
 	local options = oldKeyArgs(args)
-	local control = keypicker(row, options, nil)
+	local control = keypicker(row, options, toggle)
 	if args.callback then
 		options.Callback = function(active)
 			if active == true then args.callback() end
@@ -2518,7 +2528,7 @@ function Section:addToggle(args)
 		if args.callback then task.spawn(args.callback, state) end
 	end
 	function toggle:addKeybind(keyArgs)
-		return oldKeybind(toggle.Row, keyArgs)
+		return oldKeybind(toggle.Row, keyArgs, toggle)
 	end
 	function toggle:addColorpicker(colorArgs)
 		return oldColorpicker(toggle.Row, colorArgs)
