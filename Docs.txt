@@ -1,1 +1,231 @@
 
+UI:Page(name)
+creates a new tab and returns the page. name is what shows up on the tab.
+calling it again adds another tab, so only call it once per script.
+
+    local page = UI:Page("My Script")
+
+UI:Section(page, side, name)
+puts a section in one of the page's columns and returns it. side can be
+"left" (default), "center" or "right". sections show up in the order you
+make them.
+
+    local main = UI:Section(page, "left", "main")
+
+
+CONTROLS
+
+All controls are called as UI:<Control>(section, { ... }).
+
+Args every control understands:
+  text      label
+  flag      stores the value in UI.Flags and includes it in saved configs
+  callback  runs when the value changes (what it gets depends on the control)
+  value     starting value, default works too
+
+flag is always optional. without one the control just isn't saved to
+configs and won't be in UI.Flags.
+
+Most controls return something you can call :Get() and :Set(value) on.
+
+
+UI:Toggle(section, args)
+off by default. flag defaults to text. callback gets true or false.
+
+    local toggle = UI:Toggle(main, {
+        text = "enabled",
+        flag = "my_toggle",
+        callback = function(on)
+            print(on)
+        end
+    })
+
+    toggle:Get()
+    toggle:Set(true) -- also runs the callback
+
+
+UI:Slider(section, args)
+min is 0 and max is 100 unless you say otherwise. value is where it starts.
+step sets the increment (float is an alias if you want decimals). suffix gets
+shown after the number. callback gets the number.
+
+    local slider = UI:Slider(main, {
+        text = "speed",
+        flag = "my_speed",
+        min = 0,
+        max = 100,
+        value = 50,
+        callback = function(v)
+            print(v)
+        end
+    })
+
+    slider:Get()
+    slider:Set(75)
+
+
+UI:Dropdown(section, args)
+UI:List is the same thing. values is a list of strings (options works too)
+and it starts on the first one if you don't give a value. multiselect = true
+(or multi) lets you pick more than one, and the callback gets a table instead
+of a single string.
+
+    local dd = UI:Dropdown(main, {
+        text = "mode",
+        flag = "my_mode",
+        values = { "one", "two", "three" },
+        value = "one",
+        callback = function(v)
+            print(v)
+        end
+    })
+
+    dd:Get()
+    dd:Set("two")
+    dd:SetItems({ "four", "five", "six" }) -- swap out the options
+
+
+UI:Textbox(section, args)
+the callback doesn't get anything passed in, so grab the value with
+box:Get() or UI.Flags.<flag>. placeholder shows while it's empty. flag
+defaults to text.
+
+    local box = UI:Textbox(main, {
+        text = "message",
+        flag = "my_message",
+        placeholder = "type here...",
+        callback = function()
+            print(box:Get())
+        end
+    })
+
+    box:Get()
+    box:Set("hello")
+
+
+UI:Colorpicker(section, args)
+default takes a Color3 and falls back to the theme's text color. alpha is
+the starting opacity from 0 to 1. callback gets (color, alpha).
+
+    local picker = UI:Colorpicker(main, {
+        text = "color",
+        flag = "my_color",
+        default = Color3.fromRGB(255, 255, 255),
+        callback = function(color, alpha)
+            print(color, alpha)
+        end
+    })
+
+    picker:Get()      -- Color3
+    picker:GetAlpha() -- 0 to 1
+    picker:Set(Color3.fromRGB(255, 0, 0), 1)
+
+
+UI:Keybind(section, args)
+key is the starting key and mode is "Hold" (default), "Toggle" or "Always".
+callback fires when the key is pressed.
+
+    local key = UI:Keybind(main, {
+        text = "keybind",
+        flag = "my_keybind",
+        key = Enum.KeyCode.F,
+        mode = "Hold",
+        callback = function()
+            print("pressed")
+        end
+    })
+
+    key:Get()
+    key:Set(Enum.KeyCode.G)
+    key:SetMode("Toggle")
+
+
+UI:Button(section, args)
+callback takes no args. nothing to :Get() on a button.
+
+    UI:Button(main, {
+        text = "click me",
+        callback = function()
+            print("clicked")
+        end
+    })
+
+
+UI:Buttons(section, names, args)
+makes one button per name in the list and passes the clicked one's name to
+the callback.
+
+    UI:Buttons(main, { "one", "two", "three" }, {
+        callback = function(name)
+            print(name)
+        end
+    })
+
+
+UI:Label(section, args)
+just a line of text. name works instead of text. returns something with
+:SetText() if you need to change it later.
+
+    local label = UI:Label(main, { text = "hello" })
+    label:SetText("updated text")
+
+
+UI:Divider(section)
+horizontal line for splitting stuff up.
+
+    UI:Divider(main)
+
+
+UI:Configbox(section, args)
+dropdown of the files in dxm_configs. the settings tab uses this, so you
+probably don't need it unless you're making your own config picker.
+
+text  - label
+flag  - optional
+value - selected config path
+
+
+NOTIFICATIONS
+
+    UI:Notify("script loaded")
+    Notify("script loaded") -- same thing
+
+pops up a short message for the user.
+
+
+FLAGS & CONFIGS
+
+Give a control a flag and its value goes into UI.Flags (same table as
+library.flags):
+
+    if UI.Flags.my_toggle then
+        -- do something
+    end
+
+Flagged controls are picked up by the config system in the settings tab
+(create/load/update/delete). loading a config calls :Set() on the controls,
+so callbacks run then too.
+
+Keep flag names unique. prefix them with your script name like
+"myscript_enabled" so you don't collide with the cheat's flags or another
+script's.
+
+If you want to change a control from code, use control:Set(value). writing
+to UI.Flags directly won't move the widget or run its callback.
+
+
+THEME COLORS
+
+UI.Theme has the current colors if you need them:
+
+  UI.Theme.Accent
+  UI.Theme.Text
+  UI.Theme.TextInactive
+  UI.Theme.Background
+  UI.Theme.Frame
+  UI.Theme.Inline
+  UI.Theme.Element
+  UI.Theme.HoveredElement
+  UI.Theme.Outline
+  UI.Theme.Knob
+  UI.Theme.Risky
