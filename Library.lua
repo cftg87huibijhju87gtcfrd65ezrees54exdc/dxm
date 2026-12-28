@@ -948,7 +948,7 @@ function Section:List(args)
 	local initial = args.value
 	if initial == nil then initial = args.default end
 	if initial == nil then initial = args.Default end
-	list:SetItems(args.values or args.Items or {})
+	list:SetItems(args.values or args.items or args.Items or {})
 	if initial == nil then initial = items[1] end
 	if initial ~= nil then
 		list:Set(initial, true)
