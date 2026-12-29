@@ -53,6 +53,7 @@ end
 local esp = {
     players = {},
     drawings = {},
+    cache = cache,
     connections = {},
 
     enabled = false,
@@ -532,7 +533,7 @@ function esp:update()
 
                 if esp.settings.name.enabled then
                     local text = (esp.use_display_names and is_player and plr.DisplayName) or plr.Name
-                    local col = targetCol or esp.settings.name.color
+                    local col = targetCol or (is_player and esp.player_color and esp.player_color(plr)) or esp.settings.name.color
                     local pos = Vec2(boxPos.X + boxSize.X / 2, boxPos.Y - 13 - topOff)
                     if objects.name.Text ~= text then objects.name.Text = text end
                     if objects.name.Color ~= col then objects.name.Color = col end
