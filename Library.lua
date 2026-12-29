@@ -609,6 +609,7 @@ local function colorpicker(row, args)
 
 	local function update(smooth)
 		self.Value = Color3.fromHSV(hue, sat, val)
+		if args.Flag then Library.ColorAlpha[args.Flag] = alpha end
 		fill.BackgroundColor3, fill.BackgroundTransparency = self.Value, 1 - alpha
 		field.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
 		alphas.BackgroundColor3 = self.Value
@@ -653,8 +654,28 @@ local function colorpicker(row, args)
 	end
 
 	function self:Set(color, transparency)
+		if type(color) == "table" then
+			transparency = transparency or color.Transparency
+			color = color.Color or color
+		end
+		if typeof(color) == "string" then
+			local ok, parsed = pcall(Color3.fromHex, color)
+			if ok then
+				color = parsed
+			else
+				local red, green, blue = color:match("(%d+)%D+(%d+)%D+(%d+)")
+				if red then color = Color3.fromRGB(tonumber(red), tonumber(green), tonumber(blue)) end
+			end
+		elseif type(color) == "table" then
+			if color.R ~= nil and color.G ~= nil and color.B ~= nil then
+				color = Color3.new(color.R, color.G, color.B)
+			elseif type(color[1]) == "number" and type(color[2]) == "number" and type(color[3]) == "number" then
+				color = Color3.new(color[1], color[2], color[3])
+			end
+		end
+		if typeof(color) ~= "Color3" then color = self.Value or default end
 		hue, sat, val = color:ToHSV()
-		alpha = transparency or alpha
+		if transparency ~= nil then alpha = clamp(tonumber(transparency) or alpha, 0, 1) end
 		baseVal, baseAlpha = val, alpha
 		update()
 	end
@@ -1130,8 +1151,12 @@ function Section:PlayerList(args)
 		Neutral = Color3.fromRGB(200, 200, 200),
 		Friendly = Color3.fromRGB(120, 220, 140),
 		Enemy = Color3.fromRGB(240, 110, 110),
+		Priority = Color3.fromRGB(255, 200, 80),
 	}
-	local frame = box(self:Row(240), nil, scale(1, 1))
+	local fill = args and (args.fill or args.Fill)
+	local row = self:Row(fill and 0 or (args and (args.height or args.Height) or 240))
+	if fill then row.Size = scale(1, 1) end
+	local frame = box(row, nil, scale(1, 1))
 	local holder, layout = scroll(frame, offset(1, 1), UDim2.new(1, -2, 1, -26), 2, 3)
 	layout.SortOrder = Enum.SortOrder.Name
 	local list, relations, rows = {}, {}, {}
@@ -1154,7 +1179,7 @@ function Section:PlayerList(args)
 		BackgroundTransparency = 1,
 	})
 	local relation = dropdown(relationRow, {
-		Items = { "Neutral", "Friendly", "Enemy" },
+		Items = { "Neutral", "Friendly", "Enemy", "Priority" },
 		Callback = function(value)
 			if list.Selected then
 				list:SetRelation(list.Selected, value)
@@ -1761,6 +1786,7 @@ Library.scrolling = false
 Library.colorpicking = false
 Library.toInvis = {}
 Library.options = {}
+Library.ColorAlpha = {}
 Library.flags = Library.Flags
 
 setmetatable(Library, {
@@ -1798,7 +1824,7 @@ end
 
 local function decodeFlag(value)
 	if type(value) ~= "table" then return value end
-	if value.R and value.G and value.B and #value == 0 then
+	if value.R ~= nil and value.G ~= nil and value.B ~= nil then
 		return Color3.new(value.R, value.G, value.B)
 	end
 	if value.EnumType and value.Name then
@@ -1820,7 +1846,11 @@ local function collectConfig()
 	for flag, value in next, Library.Flags do
 		local option = Library.options[flag]
 		if not (option and option.args and option.args.skipflag) then
-			data[flag] = encodeFlag(value)
+			if option and option.type == "colorpicker" and typeof(value) == "Color3" then
+				data[flag] = { Color = "#" .. value:ToHex():upper(), Transparency = Library.ColorAlpha[flag] or 1 }
+			else
+				data[flag] = encodeFlag(value)
+			end
 		end
 	end
 	return data
@@ -1849,12 +1879,16 @@ function Library.loadConfig()
 	local ok, raw = pcall(function() return Http:JSONDecode(readfile(path)) end)
 	if not ok or type(raw) ~= "table" then return Library.Notify("Invalid config file!", 3) end
 	for flag, value in next, raw do
-		value = decodeFlag(value)
 		local option = Library.options[flag]
-		if option and option.changeState then
-			pcall(option.changeState, value)
+		if option and option.type == "colorpicker" and type(value) == "table" and value.Color ~= nil then
+			pcall(option.changeState, value.Color, value.Transparency)
 		else
-			Library.Flags[flag] = value
+			value = decodeFlag(value)
+			if option and option.changeState then
+				pcall(option.changeState, value)
+			else
+				Library.Flags[flag] = value
+			end
 		end
 	end
 	Library.Notify("Loaded " .. path, 3)
@@ -1914,7 +1948,22 @@ end
 local function oldColorpicker(row, args)
 	local control = colorpicker(row, oldColorArgs(args))
 	if args.flag then
-		Library.options[args.flag] = { type = "colorpicker", changeState = function(value) control:Set(value) end, args = args }
+		local option = Library.options[args.flag]
+		if option and option.type == "colorpicker" then
+			table.insert(option.controls, control)
+		else
+			local controls = {control}
+			Library.options[args.flag] = {
+				type = "colorpicker",
+				controls = controls,
+				changeState = function(value, alpha)
+					for _, color_control in next, controls do
+						color_control:Set(value, alpha)
+					end
+				end,
+				args = args,
+			}
+		end
 	end
 	return control
 end
