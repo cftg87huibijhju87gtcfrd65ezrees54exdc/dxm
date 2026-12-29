@@ -1149,8 +1149,6 @@ function Section:PlayerList(args)
 	local colors = {
 		You = Theme.Text,
 		Neutral = Color3.fromRGB(200, 200, 200),
-		Friendly = Color3.fromRGB(120, 220, 140),
-		Enemy = Color3.fromRGB(240, 110, 110),
 		Priority = Color3.fromRGB(255, 200, 80),
 	}
 	local fill = args and (args.fill or args.Fill)
@@ -1163,6 +1161,10 @@ function Section:PlayerList(args)
 
 	function list:GetRelation(player)
 		return player == LocalPlayer and "You" or relations[player] or "Neutral"
+	end
+
+	function list:GetColor(player)
+		return colors[list:GetRelation(player)]
 	end
 
 	local function paint()
@@ -1179,7 +1181,7 @@ function Section:PlayerList(args)
 		BackgroundTransparency = 1,
 	})
 	local relation = dropdown(relationRow, {
-		Items = { "Neutral", "Friendly", "Enemy", "Priority" },
+		Items = { "Neutral", "Priority" },
 		Callback = function(value)
 			if list.Selected then
 				list:SetRelation(list.Selected, value)
