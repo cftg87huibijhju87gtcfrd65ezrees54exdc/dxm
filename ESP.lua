@@ -561,8 +561,7 @@ function esp:update()
                     local text = ""
                     if is_player then
                         if time >= state.tool_at then
-                            local tool = char:FindFirstChildOfClass("Tool")
-                            state.tool = tool and tool.Name or "Hands"
+                            state.tool = esp.get_tool(plr)
                             state.tool_at = time + 0.25
                         end
                         text = state.tool or "Hands"
