@@ -60,6 +60,7 @@ local esp = {
     ai = false,
     team_check = false,
     use_display_names = false,
+    refresh_rate = 60,
 
     highlights = {
         target = {
@@ -624,7 +625,7 @@ end)
 local last = 0
 esp.connections.render = RunService.RenderStepped:Connect(function()
     local now = os.clock()
-    if now - last < 1 / 60 then return end
+    if now - last < 1 / esp.refresh_rate then return end
     last = now
     esp:update()
 end)
